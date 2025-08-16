@@ -1,0 +1,91 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube to MP3 Converter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+        input[type="url"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <h1>YouTube to MP3 Converter</h1>
+    <form id="converter-form">
+        <input type="url" name="youtube_url" placeholder="Paste YouTube URL here..." required>
+        <button type="submit">Convert to MP3</button>
+    </form>
+    <div id="result"></div>
+    <div id="download-link" style="margin-top: 20px;"></div>
+
+    <script>
+        document.getElementById('converter-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const resultDiv = document.getElementById('result');
+            const downloadDiv = document.getElementById('download-link');
+            
+            resultDiv.innerHTML = 'Processing...';
+            resultDiv.className = '';
+            downloadDiv.innerHTML = '';
+            
+            try {
+                const response = await fetch('/convert', {
+                    method: 'POST',
+                    body: new FormData(form)
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    resultDiv.innerHTML = `Successfully converted: <strong>${data.title}</strong>`;
+                    resultDiv.className = 'success';
+                    downloadDiv.innerHTML = `
+                        <a href="/download/${data.filename}" download>
+                            <button>Download MP3</button>
+                        </a>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `Error: ${data.message}`;
+                    resultDiv.className = 'error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = 'Network error. Please try again.';
+                resultDiv.className = 'error';
+            }
+        });
+    </script>
+</body>
+</html>
